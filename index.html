@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0f1c">
+    <meta name="description" content="SmartShop 3 - Do'kon boshqaruvi">
+    <title>SmartShop 3 | Do'kon boshqaruvi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0f1c;
+            --bg-secondary: #0f1525;
+            --bg-card: rgba(25, 35, 55, 0.7);
+            --border: rgba(255,255,255,0.08);
+            --accent: #3b82f6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
+            --text: #ffffff;
+            --text-dim: rgba(255,255,255,0.6);
+        }
+
+        body.dark {
+            --bg-primary: #0a0f1c;
+            --bg-secondary: #0f1525;
+            --bg-card: rgba(25, 35, 55, 0.7);
+            --text: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text);
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .logo i { background: none; -webkit-background-clip: unset; color: var(--accent); margin-right: 8px; }
+        .header-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .dark-toggle, .report-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 40px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .dark-toggle:hover, .report-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            transition: transform 0.2s;
+            animation: fadeInUp 0.4s ease;
+        }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-icon { font-size: 28px; color: var(--accent); margin-bottom: 12px; }
+        .stat-value { font-size: 28px; font-weight: 700; }
+        .stat-label { font-size: 12px; opacity: 0.7; margin-top: 5px; }
+        .stat-card.danger .stat-value { color: var(--accent-red); }
+        .stat-card.success .stat-value { color: var(--accent-green); }
+        .stat-card.warning .stat-value { color: var(--accent-yellow); }
+
+        /* Categories */
+        .categories {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+        .category-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .category-btn i { margin-right: 8px; }
+        .category-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+        .product-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+            animation: fadeInUp 0.3s ease;
+            position: relative;
+        }
+        .product-card:hover { transform: translateY(-4px); background: rgba(35, 45, 65, 0.8); }
+        .product-img {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--accent), #1e3a5f);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 40px;
+            color: white;
+        }
+        .product-name { font-weight: 600; font-size: 15px; margin-bottom: 5px; text-align: center; }
+        .product-price { font-size: 14px; color: var(--accent-green); font-weight: 600; text-align: center; }
+        .product-stock { font-size: 11px; background: rgba(0,0,0,0.5); padding: 3px 8px; border-radius: 20px; display: inline-block; margin-top: 8px; }
+        .product-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+        .product-actions button {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            padding: 6px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            color: var(--text);
+            font-size: 12px;
+            transition: 0.2s;
+        }
+        .product-actions button:hover { background: var(--accent-red); }
+        .product-actions button.edit:hover { background: var(--accent-yellow); }
+
+        /* Sale Section */
+        .sale-section, .add-product-section {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+        }
+        .section-title { font-size: 18px; font-weight: 600; margin-bottom: 18px; }
+        .section-title i { margin-right: 10px; color: var(--accent); }
+        .sale-input-group, .add-input-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        select, input {
+            padding: 12px 16px;
+            border-radius: 16px;
+            border: none;
+            background: rgba(255,255,255,0.9);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            flex: 1;
+            min-width: 150px;
+        }
+        .btn {
+            padding: 12px 24px;
+            border-radius: 16px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--accent-green); color: white; }
+        .btn-danger { background: var(--accent-red); color: white; }
+        .btn-warning { background: var(--accent-yellow); color: white; }
+
+        /* History Tables */
+        .history-section {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+        }
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .history-table th, .history-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        .history-table th { background: rgba(0,0,0,0.3); font-weight: 600; }
+
+        /* Report Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: 32px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+        .modal-content h3 { margin-bottom: 20px; }
+        .report-stats { margin: 15px 0; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 16px; }
+        .close-modal {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+        }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .tab-btn { background: none; border: none; color: var(--text-dim); padding: 8px 16px; cursor: pointer; }
+        .tab-btn.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 768px) {
+            .container { padding: 12px; }
+            .products-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo"><i class="fas fa-store"></i> SmartShop 3</div>
+            <div class="header-actions">
+                <button class="dark-toggle" onclick="toggleDarkMode()"><i class="fas fa-moon"></i> Dark</button>
+                <button class="report-btn" onclick="openReportModal('daily')"><i class="fas fa-chart-bar"></i> Hisobot</button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div><div class="stat-value" id="totalStockValue">0</div><div class="stat-label">Ombor qiymati (so'm)</div></div>
+            <div class="stat-card danger"><div class="stat-icon"><i class="fas fa-trash"></i></div><div class="stat-value" id="totalLoss">0</div><div class="stat-label">Zarar (yeb ketilgan)</div></div>
+            <div class="stat-card warning"><div class="stat-icon"><i class="fas fa-plus-circle"></i></div><div class="stat-value" id="totalExtraMoney">0</div><div class="stat-label">Qo'shimcha kiritilgan pul</div></div>
+            <div class="stat-card success"><div class="stat-icon"><i class="fas fa-chart-line"></i></div><div class="stat-value" id="totalIncome">0</div><div class="stat-label">Jami foyda</div></div>
+        </div>
+
+        <div class="categories" id="categories"></div>
+        <div class="products-grid" id="productsGrid"></div>
+
+        <div class="sale-section">
+            <div class="section-title"><i class="fas fa-shopping-cart"></i> Sotuv qilish</div>
+            <div class="sale-input-group">
+                <select id="saleProductSelect"></select>
+                <input type="number" id="saleQuantity" placeholder="Miqdori" min="1" value="1">
+                <button class="btn btn-primary" onclick="sellProduct()"><i class="fas fa-tag"></i> Sotish</button>
+            </div>
+        </div>
+
+        <div class="add-product-section">
+            <div class="section-title"><i class="fas fa-plus"></i> Yangi mahsulot qo'shish / Qo'shimcha pul</div>
+            <div class="add-input-group">
+                <input type="text" id="newProductName" placeholder="Mahsulot nomi">
+                <select id="newProductCategory"><option value="ichimliklar">Ichimliklar</option><option value="hojlaik">Hojlaik</option><option value="muzqaymoq">Muzqaymoq</option></select>
+                <input type="number" id="newProductPrice" placeholder="Narxi (so'm)">
+                <input type="number" id="newProductStock" placeholder="Soni (dona)">
+                <input type="text" id="newProductIcon" placeholder="Icon (fa-apple, fa-cube...)" value="fa-box">
+                <button class="btn btn-primary" onclick="addProduct()"><i class="fas fa-plus"></i> Qo'shish</button>
+            </div>
+            <div style="margin-top: 12px;">
+                <input type="number" id="extraMoneyAmount" placeholder="Qo'shimcha pul miqdori (so'm)" style="width: 200px;">
+                <button class="btn btn-warning" onclick="addExtraMoney()"><i class="fas fa-coins"></i> Pul qo'shish</button>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <div class="section-title"><i class="fas fa-history"></i> Sotuvlar tarixi</div>
+            <table class="history-table">
+                <thead><tr><th>Vaqt</th><th>Mahsulot</th><th>Miqdor</th><th>Summa</th></tr></thead>
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showReportTab('daily')">Kunlik</button>
+                <button class="tab-btn" onclick="showReportTab('monthly')">Oylik</button>
+                <button class="tab-btn" onclick="showReportTab('yearly')">Yillik</button>
+            </div>
+            <div id="reportContent"></div>
+            <button class="close-modal" onclick="closeReportModal()">Yopish</button>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        let products = [
+            { id: 1, name: "Cola 2L", category: "ichimliklar", price: 12000, stock: 20, loss: 0, icon: "fa-glass-water", imageColor: "#3b82f6" },
+            { id: 2, name: "Fanta 1L", category: "ichimliklar", price: 10000, stock: 15, loss: 1, icon: "fa-bottle-water", imageColor: "#f59e0b" },
+            { id: 3, name: "Tuxum (10 dona)", category: "hojlaik", price: 14000, stock: 30, loss: 2, icon: "fa-egg", imageColor: "#10b981" },
+            { id: 4, name: "Un 1kg", category: "hojlaik", price: 6000, stock: 25, loss: 1, icon: "fa-wheat-awn", imageColor: "#8b5cf6" },
+            { id: 5, name: "Muzqaymoq qaymoq", category: "muzqaymoq", price: 8000, stock: 22, loss: 3, icon: "fa-ice-cream", imageColor: "#ec4899" },
+            { id: 6, name: "Muzqaymoq shokolad", category: "muzqaymoq", price: 9000, stock: 18, loss: 1, icon: "fa-ice-cream", imageColor: "#ef4444" }
+        ];
+
+        let salesHistory = [];
+        let extraMoneyTotal = 0; // Qo'shimcha kiritilgan pul
+        let currentCategory = "all";
+        let nextId = 7;
+
+        // LocalStorage saqlash
+        function saveData() {
+            localStorage.setItem("smartshop_products", JSON.stringify(products));
+            localStorage.setItem("smartshop_sales", JSON.stringify(salesHistory));
+            localStorage.setItem("smartshop_extraMoney", extraMoneyTotal);
+        }
+
+        function loadData() {
+            const savedProducts = localStorage.getItem("smartshop_products");
+            const savedSales = localStorage.getItem("smartshop_sales");
+            const savedExtra = localStorage.getItem("smartshop_extraMoney");
+            if (savedProducts) products = JSON.parse(savedProducts);
+            if (savedSales) salesHistory = JSON.parse(savedSales);
+            if (savedExtra) extraMoneyTotal = parseFloat(savedExtra);
+            if (products.length > 0) nextId = Math.max(...products.map(p => p.id)) + 1;
+        }
+
+        function formatNumber(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+
+        function calculateStats() {
+            let stockValue = products.reduce((sum, p) => sum + (p.stock * p.price), 0);
+            let totalLoss = products.reduce((sum, p) => sum + (p.loss * p.price), 0);
+            let totalIncome = salesHistory.reduce((sum, s) => sum + s.total, 0);
+            document.getElementById("totalStockValue").innerHTML = formatNumber(stockValue);
+            document.getElementById("totalLoss").innerHTML = formatNumber(totalLoss);
+            document.getElementById("totalExtraMoney").innerHTML = formatNumber(extraMoneyTotal);
+            document.getElementById("totalIncome").innerHTML = formatNumber(totalIncome);
+        }
+
+        function renderCategories() {
+            const cats = ["all", "ichimliklar", "hojlaik", "muzqaymoq"];
+            const catNames = { all: "Barchasi", ichimliklar: "<i class='fas fa-wine-bottle'></i> Ichimliklar", hojlaik: "<i class='fas fa-home'></i> Hojlaik", muzqaymoq: "<i class='fas fa-ice-cream'></i> Muzqaymoq" };
+            document.getElementById("categories").innerHTML = cats.map(cat => `
+                <button class="category-btn ${currentCategory === cat ? 'active' : ''}" onclick="setCategory('${cat}')">
+                    ${catNames[cat]}
+                </button>
+            `).join("");
+        }
+
+        function setCategory(cat) { currentCategory = cat; renderCategories(); renderProducts(); }
+
+        function renderProducts() {
+            const filtered = currentCategory === "all" ? products : products.filter(p => p.category === currentCategory);
+            const grid = document.getElementById("productsGrid");
+            grid.innerHTML = filtered.map(p => `
+                <div class="product-card">
+                    <div class="product-img" style="background: linear-gradient(135deg, ${p.imageColor || '#3b82f6'}, #1e3a5f);"><i class="fas ${p.icon}"></i></div>
+                    <div class="product-name">${p.name}</div>
+                    <div class="product-price">${formatNumber(p.price)} so'm</div>
+                    <div class="product-stock"><i class="fas fa-box"></i> ${p.stock} dona | <i class="fas fa-trash"></i> ${p.loss}</div>
+                    <div class="product-actions">
+                        <button onclick="markAsLoss(${p.id})"><i class="fas fa-trash"></i> Zarar</button>
+                        <button class="edit" onclick="editProduct(${p.id})"><i class="fas fa-edit"></i> O'zgartir</button>
+                        <button onclick="deleteProduct(${p.id})"><i class="fas fa-times"></i> O'chir</button>
+                    </div>
+                </div>
+            `).join("");
+
+            const select = document.getElementById("saleProductSelect");
+            select.innerHTML = '<option value="">Mahsulot tanlang</option>' + 
+                products.map(p => `<option value="${p.id}">${p.name} - ${formatNumber(p.price)} so'm (${p.stock} dona)</option>`).join("");
+        }
+
+        function sellProduct() {
+            const productId = parseInt(document.getElementById("saleProductSelect").value);
+            const quantity = parseInt(document.getElementById("saleQuantity").value);
+            if (!productId || quantity < 1) { alert("Mahsulot va miqdorni tanlang!"); return; }
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            if (quantity > product.stock) { alert(`Faqat ${product.stock} dona qolgan!`); return; }
+            const total = quantity * product.price;
+            product.stock -= quantity;
+            salesHistory.unshift({ id: Date.now(), time: new Date().toLocaleString('uz-UZ'), productName: product.name, quantity, total });
+            renderProducts();
+            renderHistory();
+            calculateStats();
+            saveData();
+            document.getElementById("saleQuantity").value = "1";
+            document.getElementById("saleProductSelect").value = "";
+            alert(`✅ Sotildi: ${quantity} dona ${product.name} | ${formatNumber(total)} so'm`);
+        }
+
+        function markAsLoss(id) {
+            const qty = prompt("Nechta mahsulot yeb ketilgan / zarar?");
+            if (qty && !isNaN(qty) && parseInt(qty) > 0) {
+                const product = products.find(p => p.id === id);
+                if (product && parseInt(qty) <= product.stock) {
+                    product.loss += parseInt(qty);
+                    product.stock -= parseInt(qty);
+                    renderProducts();
+                    calculateStats();
+                    saveData();
+                    alert(`${qty} dona ${product.name} zarar deb belgilandi`);
+                } else alert("Noto'g'ri miqdor yoki yetarli mahsulot yo'q!");
+            }
+        }
+
+        function deleteProduct(id) {
+            if (confirm("Mahsulotni o'chirishga ishonchingiz komilmi?")) {
+                products = products.filter(p => p.id !== id);
+                renderProducts();
+                renderCategories();
+                calculateStats();
+                saveData();
+            }
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            const newName = prompt("Yangi nom:", product.name);
+            const newPrice = prompt("Yangi narx:", product.price);
+            if (newName && newPrice) {
+                product.name = newName;
+                product.price = parseInt(newPrice);
+                renderProducts();
+                calculateStats();
+                saveData();
+            }
+        }
+
+        function addProduct() {
+            const name = document.getElementById("newProductName").value;
+            const category = document.getElementById("newProductCategory").value;
+            const price = parseInt(document.getElementById("newProductPrice").value);
+            const stock = parseInt(document.getElementById("newProductStock").value);
+            const icon = document.getElementById("newProductIcon").value || "fa-box";
+            if (!name || !price || !stock) { alert("Hamma maydonlarni to'ldiring!"); return; }
+            products.push({ id: nextId++, name, category, price, stock, loss: 0, icon, imageColor: "#" + Math.floor(Math.random()*16777215).toString(16) });
+            renderProducts();
+            renderCategories();
+            calculateStats();
+            saveData();
+            document.getElementById("newProductName").value = "";
+            document.getElementById("newProductPrice").value = "";
+            document.getElementById("newProductStock").value = "";
+            alert("Mahsulot qo'shildi!");
+        }
+
+        function addExtraMoney() {
+            const amount = parseInt(document.getElementById("extraMoneyAmount").value);
+            if (amount && amount > 0) {
+                extraMoneyTotal += amount;
+                calculateStats();
+                saveData();
+                alert(`${formatNumber(amount)} so'm qo'shimcha pul kiritildi!`);
+                document.getElementById("extraMoneyAmount").value = "";
+            } else alert("To'g'ri miqdor kiriting!");
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById("historyBody");
+            if (salesHistory.length === 0) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Hozircha sotuvlar yo\'q</td></tr>'; return; }
+            tbody.innerHTML = salesHistory.slice(0, 50).map(s => `
+                <tr><td><i class="far fa-clock"></i> ${s.time}</td><td>${s.productName}</td><td>${s.quantity} dona</td><td>${formatNumber(s.total)} so'm</td></tr>
+            `).join("");
+        }
+
+        // Hisobotlar
+        function getDailySales() {
+            const today = new Date().toLocaleDateString('uz-UZ');
+            return salesHistory.filter(s => s.time.includes(today));
+        }
+        function getMonthlySales() {
+            const now = new Date();
+            const month = now.getMonth();
+            const year = now.getFullYear();
+            return salesHistory.filter(s => {
+                const date = new Date(s.time);
+                return date.getMonth() === month && date.getFullYear() === year;
+            });
+        }
+        function getYearlySales() {
+            const year = new Date().getFullYear();
+            return salesHistory.filter(s => new Date(s.time).getFullYear() === year);
+        }
+
+        function openReportModal(type) {
+            showReportTab(type);
+            document.getElementById("reportModal").style.display = "flex";
+        }
+        function closeReportModal() { document.getElementById("reportModal").style.display = "none"; }
+        function showReportTab(type) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            let sales = [], title = "";
+            if (type === 'daily') { sales = getDailySales(); title = "Kunlik Hisobot"; }
+            else if (type === 'monthly') { sales = getMonthlySales(); title = "Oylik Hisobot"; }
+            else { sales = getYearlySales(); title = "Yillik Hisobot"; }
+            const total = sales.reduce((s, item) => s + item.total, 0);
+            const totalLoss = products.reduce((s, p) => s + (p.loss * p.price), 0);
+            const netProfit = total - extraMoneyTotal - totalLoss;
+            document.getElementById("reportContent").innerHTML = `
+                <h3>${title}</h3>
+                <div class="report-stats"><strong>📊 Jami savdo:</strong> ${formatNumber(total)} so'm</div>
+                <div class="report-stats"><strong>💰 Qo'shimcha kiritilgan:</strong> ${formatNumber(extraMoneyTotal)} so'm</div>
+                <div class="report-stats"><strong>📉 Zarar:</strong> ${formatNumber(totalLoss)} so'm</div>
+                <div class="report-stats"><strong>✅ Sof foyda:</strong> ${formatNumber(netProfit)} so'm</div>
+                <div class="report-stats"><strong>🛒 Sotuvlar soni:</strong> ${sales.length} ta</div>
+            `;
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark');
+        }
+
+        loadData();
+        renderCategories();
+        renderProducts();
+        renderHistory();
+        calculateStats();
+        setInterval(() => { renderHistory(); calculateStats(); }, 1000);
+    </script>
+</body>
+</html>
